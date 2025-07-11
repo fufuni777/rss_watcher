@@ -1,0 +1,8 @@
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/section/business/economy/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/section/politics/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/karen-weise/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/lydia-depillis/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/karen-weise/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/david-pierson/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/colby-smith/rss.xml
+https://www.nytimes.com/svc/collections/v1/publish/https://www.nytimes.com/by/jessica-grose/rss.xml
