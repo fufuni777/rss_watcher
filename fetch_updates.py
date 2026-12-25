@@ -14,6 +14,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from html import unescape
 from pathlib import Path
 
 import feedparser
@@ -69,7 +70,7 @@ def feed_url(url, cache):
 
 
 def plain(html):
-    text = re.sub(r"<[^>]+>", " ", html or "")
+    text = unescape(re.sub(r"<[^>]+>", " ", html or ""))
     return re.sub(r"[ \t]+", " ", text).strip()[:MAX_TEXT]
 
 
