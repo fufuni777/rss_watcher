@@ -1,0 +1,3 @@
+# 每行一個來源：分類 | 網址
+# 支援 YouTube 頻道網址（/@帳號 或 /channel/UC...）以及一般 RSS / Atom 網址
+AI | https://www.youtube.com/@aiDotEngineer
