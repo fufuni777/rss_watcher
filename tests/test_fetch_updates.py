@@ -49,5 +49,17 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(get.call_count, 1)
 
 
+class GoogleAlertTest(unittest.TestCase):
+    def test_unwraps_link_and_treats_1970_as_undated(self):
+        data = b"""<feed xmlns="http://www.w3.org/2005/Atom"><title>Alert</title><entry><id>a1</id>
+<title type="html">It&amp;#39;s a hook</title>
+<link href="https://www.google.com/url?rct=j&amp;url=https://www.reddit.com/r/ClaudeAI/x/&amp;ct=ga"/>
+<published>1970-01-01T00:00:00Z</published></entry></feed>"""
+        item = fu.parse_items(data, "Reddit")[0]
+        self.assertEqual(item["link"], "https://www.reddit.com/r/ClaudeAI/x/")
+        self.assertEqual(item["title"], "It's a hook")
+        self.assertIsNone(item["published"])
+
+
 if __name__ == "__main__":
     unittest.main()

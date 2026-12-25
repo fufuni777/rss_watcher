@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 from html import unescape
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import feedparser
 
@@ -69,6 +70,14 @@ def feed_url(url, cache):
     return FEED + cache[url]
 
 
+def direct_link(link):
+    """Google 快訊的連結是轉址網址，取出真正的目的地。"""
+    parts = urlsplit(link)
+    if parts.hostname == "www.google.com" and parts.path == "/url":
+        return parse_qs(parts.query).get("url", [link])[0]
+    return link
+
+
 def plain(html):
     text = unescape(re.sub(r"<[^>]+>", " ", html or ""))
     return re.sub(r"[ \t]+", " ", text).strip()[:MAX_TEXT]
@@ -80,18 +89,20 @@ def parse_items(data, category):
         raise ValueError(f"無法解析 RSS：{feed.bozo_exception}")
     items = []
     for entry in feed.entries:
-        link = entry.get("link", "")
+        link = direct_link(entry.get("link", ""))
         uid = entry.get("id") or link
         if not uid:
             continue
         stamp = entry.get("published_parsed") or entry.get("updated_parsed")
+        # Google 快訊會把日期填成 1970 年，視為沒有日期，否則會被當成舊項目略過
+        published = (calendar.timegm(stamp) if stamp else 0) or None
         items.append({
             "id": uid,
             "category": category,
             "source": feed.feed.get("title", ""),
-            "title": entry.get("title", ""),
+            "title": plain(entry.get("title", "")),
             "link": link,
-            "published": calendar.timegm(stamp) if stamp else None,
+            "published": published,
             "is_short": "/shorts/" in link,
             "text": plain(entry.get("summary", "")),
         })
