@@ -40,6 +40,7 @@ class NotesTest(unittest.TestCase):
         tmp = Path(self.enterContext(TemporaryDirectory()))
         self.enterContext(mock.patch.object(vn, "USAGE_LOG", tmp / "usage"))
         self.enterContext(mock.patch.object(vn, "LOCK_FILE", tmp / "lock"))
+        self.count = self.enterContext(mock.patch.object(vn, "count_tokens", return_value=50_000))
         self.sleep = self.enterContext(mock.patch.object(vn.time, "sleep"))
 
     def call(self, *results):
@@ -73,15 +74,30 @@ class NotesTest(unittest.TestCase):
         self.assertEqual(notes, "ok")
         self.assertAlmostEqual(self.sleep.call_args.args[0], 47.6)
 
-    def test_waits_between_videos_by_token_count(self):
-        self.assertEqual(vn.cooldown_seconds([], 1000), 0)
-        for tokens, expected in ((130_000, 65), (340_000, 125)):
-            self.assertEqual(vn.cooldown_seconds([{"time": 1000, "input_tokens": tokens}], 1000), expected)
-        self.assertEqual(vn.cooldown_seconds([{"time": 0, "input_tokens": 1}], 1000), 0)
+    def test_waits_only_when_the_last_minute_would_go_over(self):
+        records = [{"time": 1000, "input_tokens": 100_000}, {"time": 1030, "input_tokens": 100_000}]
+        self.assertEqual(vn.cooldown_seconds([], 200_000, 1031), 0)
+        self.assertEqual(vn.cooldown_seconds(records, 20_000, 1031), 0)
+        self.assertEqual(vn.cooldown_seconds(records, 100_000, 1031), 34)
+        self.assertEqual(vn.cooldown_seconds(records, 200_000, 1031), 64)
+        self.assertEqual(vn.cooldown_seconds(records, 200_000, 2000), 0)
+
+    def test_long_video_is_split_below_the_limit(self):
+        parts = vn.split_video(URL, 500_000)
+        self.assertEqual(len(parts), 3)
+        self.assertTrue(all(tokens < vn.TOKENS_PER_MINUTE for _, tokens in parts))
+        clips = [body["contents"][0]["parts"][0]["videoMetadata"] for body, _ in parts]
+        self.assertEqual(clips[0]["endOffset"], clips[1]["startOffset"])
+        self.assertNotIn("endOffset", clips[2])
+        self.count.return_value = 300_000
+        done = [stream(("a", False, "STOP")), stream(("b", False, "STOP"))]
+        self.assertEqual(self.call(*done)[0], "a\n\nb")
 
     def test_usage_line_adds_up_videos(self):
-        usage = vn.usage_of({"usageMetadata": {"promptTokenCount": 95 * 600, "totalTokenCount": 60000}})
-        self.assertIn("2 部影片，約 20 分鐘，120,000 tokens", vn.usage_line([usage] * 2))
+        response = {"usageMetadata": {
+            "promptTokenCount": vn.TOKENS_PER_SECOND_OF_VIDEO * 600, "totalTokenCount": 60000}}
+        records = [vn.usage_of(response, url) for url in ("a", "b", "b")]
+        self.assertIn("2 部影片，約 30 分鐘，180,000 tokens", vn.usage_line(records))
 
 
 if __name__ == "__main__":
