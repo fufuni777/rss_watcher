@@ -34,7 +34,7 @@ LOCK_FILE = Path("/tmp/gemini.lock")
 TOKENS_PER_MINUTE = 230_000  # 免費版每分鐘輸入上限是 250,000，留一點餘裕
 WINDOW_SECONDS = 65
 FRAMES_PER_SECOND = 0.25  # 每 4 秒看一格畫面，token 約為預設值的一半，聲音不受影響
-TOKENS_PER_SECOND_OF_VIDEO = 49  # 聲音 32，加上每格約 66 的四分之一，用來估計影片長度
+TOKENS_PER_SECOND_OF_VIDEO = 41.5  # 以四部影片（共約 133 分鐘）實測校正，用來估計影片長度
 MAX_SECONDS_PER_VIDEO = 540
 PROMPT = """Take detailed notes on what is actually said and shown in this video, in English.
 Use only the video itself. Do not use outside knowledge and do not guess.
