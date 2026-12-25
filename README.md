@@ -6,6 +6,7 @@
 | --- | --- |
 | `sources.txt` | 追蹤清單，每行 `分類 \| 網址`，要增減來源改這裡 |
 | `fetch_updates.py` | 抓取新項目並記錄已處理的項目 |
+| `video_notes.py` | 用 Gemini API 取得影片實際內容的筆記 |
 | `send_digest.py` | 用 Resend 寄出摘要 |
 | `DIGEST.md` | Claude 定時任務每次執行的步驟與摘要格式 |
 | `rss_watcher.py`、`rss_list.txt` | 原本的版本：在自己的電腦執行，經 SMTP 寄出未摘要的 RSS |
